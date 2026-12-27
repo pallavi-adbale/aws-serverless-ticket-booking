@@ -32,25 +32,45 @@ I deployed and tested the `dev` environment live on AWS, saved the screenshots b
 
 ## Screenshots (from live `us-east-2` run)
 
-### Web UI and Email Notifications
-| Web UI | SNS Confirmation & Cancellation Emails |
-| :---: | :---: |
-| ![Live Bus Booking Web UI](screenshot/01-web-ui.png) | ![Gmail SNS Confirm & Cancel Emails](screenshot/02-gmail-emails.png) |
+### 1. Live Web UI
+Shows the 3 Pune bus routes with INR fares, live seat counts, and bookings table (`CONFIRMED` / `CANCELLED`).
 
-### DynamoDB and EventBridge
-| DynamoDB Tables | EventBridge Custom Bus & Rules |
-| :---: | :---: |
-| ![DynamoDB Tables](screenshot/03-dynamodb-tables.png) | ![EventBridge Rules](screenshot/04-eventbridge-rules.png) |
+![Live Bus Booking Web UI](screenshot/01-web-ui.png)
 
-### SQS and S3
-| SQS Main Queue & DLQ | S3 Receipt JSON |
-| :---: | :---: |
-| ![SQS Queue and DLQ](screenshot/05-sqs-dlq.png) | ![S3 Encrypted Receipt](screenshot/06-s3-receipt.png) |
+### 2. SNS Email Notifications
+Confirmation email sent by `ticket-worker` on booking and cancellation email sent by EventBridge → SNS.
 
-### CloudWatch
-| CloudWatch Dashboard | Cancellation Audit Log |
-| :---: | :---: |
-| ![CloudWatch Dashboard](screenshot/07-cloudwatch-dashboard.png) | ![Cancellation Audit Log](screenshot/08-cancel-audit-log.png) |
+![Gmail SNS Confirm & Cancel Emails](screenshot/02-gmail-emails.png)
+
+### 3. DynamoDB Tables
+Saved booking records (`booking_id`, passenger email, status, and S3 receipt key) in DynamoDB.
+
+![DynamoDB Tables](screenshot/03-dynamodb-tables.png)
+
+### 4. EventBridge Custom Bus & Rules
+Custom bus `ticket-booking-dev-bus` with both enabled rules: `booking-created` and `booking-cancelled`.
+
+![EventBridge Rules](screenshot/04-eventbridge-rules.png)
+
+### 5. SQS Main Queue & DLQ
+Main processing queue and 14-day dead-letter queue (`0` stuck or failed messages).
+
+![SQS Queue and DLQ](screenshot/05-sqs-dlq.png)
+
+### 6. S3 Receipt JSON
+Encrypted (`AES256`) JSON ticket receipt uploaded by `ticket-worker` under `receipts/BKG-*.json`.
+
+![S3 Encrypted Receipt](screenshot/06-s3-receipt.png)
+
+### 7. CloudWatch Dashboard
+Live graphs for API traffic, latency, Lambda invocations, SQS/DLQ depth, and DynamoDB RCU/WCU.
+
+![CloudWatch Dashboard](screenshot/07-cloudwatch-dashboard.png)
+
+### 8. Cancellation Audit Log
+Cancellation log stream under `/aws/events/ticket-booking-dev-cancelled` written by EventBridge.
+
+![Cancellation Audit Log](screenshot/08-cancel-audit-log.png)
 
 ## Project Files
 
