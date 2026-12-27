@@ -1,0 +1,5 @@
+aws_region        = "us-east-2"
+project_name       = "ticket-booking"
+environment        = "dev"
+notification_email = "" # e.g., "you@example.com" (confirm subscription email after apply)
+alert_email        = "" # e.g., "ops@example.com"

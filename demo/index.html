@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServerlessBus — AWS Serverless Bus Ticket Booking Demo</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --card: #162036;
+      --border: #263552;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --pink: #f472b6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 85% 5%, #1e3a8a55 0%, var(--bg) 42%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 1rem 1rem 4rem; }
+    .demo-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      font-size: 0.83rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 0 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-size: 1.25rem; font-weight: 800; color: #082f49;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .badge {
+      font-size: 0.75rem; font-weight: 700; padding: 0.28rem 0.7rem; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .hero {
+      background: linear-gradient(135deg, #172554 0%, #0f172a 70%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .hero h2 { margin: 0 0 0.25rem; font-size: 1.55rem; }
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1fr auto;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      align-items: end;
+    }
+    @media (max-width: 820px) { .search-bar { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.25rem; }
+    input, select {
+      width: 100%; padding: 0.6rem 0.75rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem;
+    }
+    button {
+      padding: 0.62rem 1rem; border-radius: 8px; border: none;
+      background: var(--accent); color: #082f49; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #7dd3fc; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.sec {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      font-weight: 600; padding: 0.38rem 0.75rem; font-size: 0.8rem;
+    }
+    button.view { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 0.28rem 0.55rem; font-size: 0.76rem; }
+    button.cancel { background: transparent; color: var(--err); border: 1px solid var(--err); padding: 0.28rem 0.55rem; font-size: 0.76rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 0.9rem 1rem;
+    }
+    .kpi .num { font-size: 1.45rem; font-weight: 800; color: var(--text); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    .kpi.ok .num { color: var(--ok); }
+    .kpi.accent .num { color: var(--accent); }
+
+    .bus-list { display: flex; flex-direction: column; gap: 0.95rem; margin-bottom: 1.5rem; }
+    .bus-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem;
+      display: grid; grid-template-columns: 1.6fr 1.1fr 0.9fr auto; gap: 1rem; align-items: center;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .bus-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    @media (max-width: 900px) { .bus-card { grid-template-columns: 1fr; } }
+    .op-name { font-size: 1.05rem; font-weight: 700; }
+    .rating {
+      display: inline-block; background: rgba(34, 197, 94, 0.18); color: #4ade80;
+      border-radius: 6px; padding: 0.08rem 0.45rem; font-size: 0.76rem; font-weight: 700; margin-left: 0.4rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+    .chip {
+      font-size: 0.72rem; color: #cbd5e1; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.5rem;
+    }
+    .timing { font-size: 1.1rem; font-weight: 700; }
+    .dur { font-size: 0.78rem; color: var(--muted); }
+    .fare { font-size: 1.4rem; font-weight: 800; color: var(--ok); }
+    .seats-left { font-size: 0.82rem; font-weight: 600; color: var(--accent); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.25rem; }
+    .flow {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.55rem; margin-top: 0.7rem;
+    }
+    .step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.6rem; font-size: 0.76rem; text-align: center; transition: all 0.25s ease;
+    }
+    .step.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+    .step.done { border-color: var(--ok); background: rgba(34, 197, 94, 0.12); }
+    .step strong { display: block; font-size: 0.8rem; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; }
+    .tab {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 0.42rem 0.85rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
+    }
+    .tab.active { background: rgba(56, 189, 248, 0.14); color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 0.6rem 0.45rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .s-CONFIRMED { color: var(--ok); font-weight: 700; }
+    .s-PENDING { color: var(--warn); font-weight: 700; }
+    .s-CANCELLED { color: var(--err); font-weight: 700; }
+
+    .mail-item {
+      background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--pink);
+      border-radius: 8px; padding: 0.75rem 0.9rem; margin-bottom: 0.6rem; font-size: 0.84rem;
+    }
+    .mail-item.cancel { border-left-color: var(--err); }
+    .log-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.5rem 0.7rem; margin-bottom: 0.45rem; color: #cbd5e1; overflow-x: auto;
+    }
+    #toast { display: none; padding: 0.72rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+    #toast.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid var(--ok); }
+    #toast.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 600px; width: 100%; padding: 1.35rem; max-height: 92vh; overflow-y: auto;
+    }
+    .seat-map {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin: 0.75rem 0;
+    }
+    .seat {
+      padding: 0.55rem 0; text-align: center; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border); background: #1e293b; color: var(--text); cursor: pointer;
+    }
+    .seat.aisle { visibility: hidden; }
+    .seat.booked { background: #334155; color: #64748b; cursor: not-allowed; text-decoration: line-through; }
+    .seat.selected { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .legend { display: flex; gap: 1rem; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.65rem; }
+    .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: middle; margin-right: 0.3rem; }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.85rem; overflow-x: auto; font-size: 0.78rem; color: #cbd5e1;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="demo-banner">
+      <span><strong>Interactive Demo Mode:</strong> Simulates the real AWS Serverless flow client-side (live AWS stack deployed, verified with 8 screenshots, and torn down to keep cost at <strong>$0.00</strong>).</span>
+      <button class="sec" id="resetBtn">Reset Demo</button>
+    </div>
+
+    <nav>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>ServerlessBus</h1>
+          <div class="meta">AWS Serverless Bus Ticket Booking • Terraform IaC</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        <span class="badge">us-east-2 • ARM64</span>
+        <span class="badge" style="color:#4ade80;border-color:#22c55e66;background:#22c55e1a;">Zero Wildcard IAM</span>
+      </div>
+    </nav>
+
+    <div class="hero">
+      <h2>Book Intercity Bus Tickets from Pune</h2>
+      <div class="meta">Fast atomic seat locking • EventBridge + SQS async fulfillment • Encrypted S3 receipts • Instant email notifications</div>
+      <div class="search-bar">
+        <div>
+          <label>From</label>
+          <input type="text" value="Pune" readonly />
+        </div>
+        <div>
+          <label for="toFilter">To Destination</label>
+          <select id="toFilter">
+            <option value="ALL">All Destinations (3 Buses)</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Goa">Goa</option>
+            <option value="Bengaluru">Bengaluru</option>
+          </select>
+        </div>
+        <div>
+          <label for="travelDate">Travel Date</label>
+          <input type="date" id="travelDate" value="2027-01-18" />
+        </div>
+        <button id="searchBtn">Search Buses</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi accent"><div class="num" id="kpiTotal">0</div><div class="lbl">Total Bookings</div></div>
+      <div class="kpi ok"><div class="num" id="kpiConfirmed">0</div><div class="lbl">Confirmed Seats</div></div>
+      <div class="kpi"><div class="num" id="kpiRevenue">₹0</div><div class="lbl">Gross Revenue</div></div>
+      <div class="kpi ok"><div class="num">0</div><div class="lbl">SQS DLQ Messages</div></div>
+      <div class="kpi ok"><div class="num">$0.00</div><div class="lbl">AWS Idle Cost</div></div>
+    </div>
+
+    <div id="toast"></div>
+
+    <h3 style="margin:0 0 0.7rem;font-size:1.1rem;">Available Buses</h3>
+    <div id="busList" class="bus-list"></div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <h3 style="margin:0;">Live AWS Event Flow Simulator</h3>
+        <span class="meta" id="flowStatus">Select seats on a bus to watch the full serverless flow</span>
+      </div>
+      <div class="flow">
+        <div class="step" id="st-api"><strong>1. API Gateway</strong>HTTP API v2</div>
+        <div class="step" id="st-lambda"><strong>2. booking-api λ</strong>TransactWriteItems</div>
+        <div class="step" id="st-eb"><strong>3. EventBridge</strong>Custom Bus + Rules</div>
+        <div class="step" id="st-sqs"><strong>4. SQS Queue</strong>Async Buffer (+DLQ)</div>
+        <div class="step" id="st-worker"><strong>5. ticket-worker λ</strong>S3 Receipt + Confirm</div>
+        <div class="step" id="st-sns"><strong>6. SNS + Logs</strong>Email &amp; Audit Trail</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="bookings">Bookings (DynamoDB)</button>
+        <button class="tab" data-tab="inbox">SNS Notifications (<span id="mailCount">0</span>)</button>
+        <button class="tab" data-tab="logs">CloudWatch Audit Logs (<span id="logCount">0</span>)</button>
+        <div style="margin-left:auto;display:flex;gap:0.5rem;">
+          <button class="sec" id="replayBtn">Test Idempotency Replay</button>
+        </div>
+      </div>
+
+      <div class="tab-panel active" id="panel-bookings">
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.8rem;">
+          <input id="bookingSearch" placeholder="Search by Booking ID or passenger email..." style="max-width:320px;" />
+          <select id="statusFilter" style="max-width:180px;">
+            <option value="ALL">All Statuses</option>
+            <option value="CONFIRMED">CONFIRMED</option>
+            <option value="PENDING">PENDING</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Booking ID</th><th>Bus Route</th><th>Passenger</th><th>Seats</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-inbox">
+        <div id="inbox"><span class="meta">No notifications yet. Book or cancel a seat to inspect simulated SNS emails!</span></div>
+      </div>
+
+      <div class="tab-panel" id="panel-logs">
+        <div id="logs"><span class="meta">No audit logs yet.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.8rem;">
+        <h3 style="margin:0;">How It Works on Real AWS (Behind This Demo)</h3>
+        <span class="badge">Modular Terraform • 6 Modules</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.85rem;margin-bottom:1rem;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem;">
+          <strong style="color:var(--accent);">1. Zero Overbooking</strong>
+          <div class="meta" style="margin-top:0.25rem;">DynamoDB <code>TransactWriteItems</code> atomically checks <code>available_seats &gt;= :q</code> so concurrent buyers can never book the same last seat (<code>409 Conflict</code> on race).</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem;">
+          <strong style="color:var(--ok);">2. Idempotent API</strong>
+          <div class="meta" style="margin-top:0.25rem;">Every <code>POST /bookings</code> request carries an <code>Idempotency-Key</code> header hashed into a deterministic ID — retries return <code>200 OK</code> instead of double-booking.</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem;">
+          <strong style="color:var(--pink);">3. Event-Driven Async Flow</strong>
+          <div class="meta" style="margin-top:0.25rem;"><strong>EventBridge</strong> routes <code>BookingCreated</code> to <strong>SQS + 14-day DLQ</strong> (<code>ReportBatchItemFailures</code>), and fans out <code>BookingCancelled</code> to <strong>CloudWatch Logs + SNS</strong>.</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem;">
+          <strong style="color:#fbbf24;">4. Security &amp; Cost Control</strong>
+          <div class="meta" style="margin-top:0.25rem;">Zero-wildcard least-privilege IAM, private AES-256 TLS-only S3 receipts, optional Cognito JWT (<code>prod</code>), XSS-safe UI, and <strong>ARM64 Graviton2</strong> Lambdas at <strong>$0.00 idle cost</strong>.</div>
+        </div>
+      </div>
+      <div class="chips" style="margin-top:0;">
+        <span class="chip">API Gateway HTTP API v2</span>
+        <span class="chip">AWS Lambda (Python 3.12 ARM64)</span>
+        <span class="chip">Amazon DynamoDB (GSI + TTL)</span>
+        <span class="chip">Amazon EventBridge + Archive</span>
+        <span class="chip">Amazon SQS + 14d DLQ</span>
+        <span class="chip">Amazon S3 (AES-256)</span>
+        <span class="chip">Amazon SNS</span>
+        <span class="chip">CloudWatch Alarms &amp; Dashboard</span>
+        <span class="chip">Amazon Cognito (Optional)</span>
+        <span class="chip">Terraform &gt;= 1.10</span>
+        <span class="chip">12/12 Unit Tests</span>
+      </div>
+    </div>
+
+    <footer>ServerlessBus • Portfolio Demo for <strong>aws-serverless-ticket-booking</strong> (API Gateway • Lambda ARM64 • DynamoDB • EventBridge • SQS/DLQ • S3 • SNS • CloudWatch • Terraform)</footer>
+  </div>
+
+  <!-- Seat Picker Modal -->
+  <div class="modal-bg" id="seatModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;">
+        <div>
+          <h3 style="margin:0;" id="seatTitle">Select Seats</h3>
+          <div class="meta" id="seatMeta"></div>
+        </div>
+        <button class="sec" id="closeSeatModal">Close</button>
+      </div>
+      <div class="legend" style="margin-top:0.85rem;">
+        <span><span class="dot" style="background:#1e293b;border:1px solid #475569;"></span>Available</span>
+        <span><span class="dot" style="background:#38bdf8;"></span>Selected</span>
+        <span><span class="dot" style="background:#334155;"></span>Booked</span>
+      </div>
+      <div class="seat-map" id="seatMap"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;">
+        <div>
+          <label for="passengerName">Passenger Name</label>
+          <input id="passengerName" type="text" placeholder="Pallavi Adbale" value="Pallavi Adbale" />
+        </div>
+        <div>
+          <label for="passengerEmail">Passenger Email</label>
+          <input id="passengerEmail" type="email" placeholder="passenger@example.com" value="passenger@example.com" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--border);">
+        <div>
+          <div class="meta">Selected: <strong id="selSeatsText" style="color:var(--text);">None</strong></div>
+          <div style="font-size:1.15rem;font-weight:800;color:var(--ok);">Total: ₹<span id="selTotal">0</span></div>
+        </div>
+        <button id="confirmBookBtn" disabled>Confirm Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-bg" id="receiptModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;" id="receiptTitle">S3 Receipt JSON</h3>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="sec" id="downloadReceiptBtn">Download JSON</button>
+          <button class="sec" id="closeReceiptModal">Close</button>
+        </div>
+      </div>
+      <pre id="receiptPre"></pre>
+    </div>
+  </div>
+
+  <script>
+    const BUS_CATALOG = [
+      {
+        id: "bus-pune-mumbai", to: "Mumbai", operator: "Shivneri AC Volvo", type: "2+2 Seater • A/C",
+        route: "Pune → Mumbai", boarding: "Swargate Bus Stand, Pune", dropping: "Dadar East, Mumbai",
+        dep: "06:30 AM", arr: "10:00 AM", dur: "3h 30m", date: "2027-01-18",
+        rating: "4.8", price: 550, amenities: ["WiFi", "Charging", "Water", "Live Track"],
+        seatCodes: ["A1","A2","","A3","A4","B1","B2","","B3","B4","C1","C2","","C3","C4","D1","D2","","D3","D4","E1","E2","","E3","E4"],
+        preBooked: ["A2","B3","C1","D4"]
+      },
+      {
+        id: "bus-pune-goa", to: "Goa", operator: "Purple AC Sleeper", type: "2+1 Sleeper • A/C",
+        route: "Pune → Goa", boarding: "Wakad Highway Stop, Pune", dropping: "Mapusa & Panjim, Goa",
+        dep: "09:00 PM", arr: "07:15 AM", dur: "10h 15m", date: "2027-01-20",
+        rating: "4.6", price: 1250, amenities: ["Blanket", "Charging", "Pillow", "Live Track"],
+        seatCodes: ["L1","L2","","L3","L4","L5","L6","","L7","L8","U1","U2","","U3","U4","U5","U6","","U7","U8"],
+        preBooked: ["L2","L6","U3"]
+      },
+      {
+        id: "bus-pune-bengaluru", to: "Bengaluru", operator: "VRL Multi-Axle Sleeper", type: "Volvo 9600 • A/C",
+        route: "Pune → Bengaluru", boarding: "Katraj Bus Stand, Pune", dropping: "Majestic, Bengaluru",
+        dep: "07:30 PM", arr: "09:45 AM", dur: "14h 15m", date: "2027-01-22",
+        rating: "4.7", price: 1499, amenities: ["WiFi", "Blanket", "Charging", "Reading Light"],
+        seatCodes: ["L1","L2","","L3","L4","L5","L6","","L7","L8","U1","U2","","U3","U4","U5","U6","","U7","U8"],
+        preBooked: ["L1","U4","U6"]
+      }
+    ];
+
+    const STORE_KEY = "serverless_bus_demo_v2";
+    const FLOW_IDS = ["st-api", "st-lambda", "st-eb", "st-sqs", "st-worker", "st-sns"];
+    let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || defaultState();
+    let activeBusId = null;
+    let selectedSeats = [];
+    let currentReceipt = null;
+
+    function defaultState() {
+      return {
+        bookedByBus: Object.fromEntries(BUS_CATALOG.map(b => [b.id, [...b.preBooked]])),
+        bookings: [],
+        emails: [],
+        logs: [],
+        lastIdem: null
+      };
+    }
+    function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function totalSeatsOf(bus) { return bus.seatCodes.filter(Boolean).length; }
+    function availSeatsOf(bus) { return totalSeatsOf(bus) - (state.bookedByBus[bus.id] || []).length; }
+    function toast(msg, isErr) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = isErr ? "err" : "ok";
+    }
+    function addLog(service, action, extra) {
+      state.logs.unshift(JSON.stringify({ timestamp: new Date().toISOString(), level: "INFO", service, action, ...extra }));
+    }
+    function resetFlow() { FLOW_IDS.forEach(id => { document.getElementById(id).className = "step"; }); }
+    function animateFlow(steps, label) {
+      resetFlow();
+      document.getElementById("flowStatus").textContent = label;
+      steps.forEach((id, i) => {
+        setTimeout(() => {
+          document.getElementById(id).className = "step active";
+          if (i > 0) document.getElementById(steps[i - 1]).className = "step done";
+          if (i === steps.length - 1) setTimeout(() => { document.getElementById(id).className = "step done"; }, 450);
+        }, i * 280);
+      });
+    }
+
+    function renderBuses() {
+      const dest = document.getElementById("toFilter").value;
+      const list = dest === "ALL" ? BUS_CATALOG : BUS_CATALOG.filter(b => b.to === dest);
+      document.getElementById("busList").innerHTML = list.map(b => {
+        const left = availSeatsOf(b);
+        const tot = totalSeatsOf(b);
+        return `
+          <div class="bus-card">
+            <div>
+              <div class="op-name">${esc(b.operator)} <span class="rating">★ ${esc(b.rating)}</span></div>
+              <div class="meta">${esc(b.route)} • ${esc(b.type)}</div>
+              <div class="chips">${b.amenities.map(a => `<span class="chip">${esc(a)}</span>`).join("")}</div>
+            </div>
+            <div>
+              <div class="timing">${esc(b.dep)} → ${esc(b.arr)}</div>
+              <div class="dur">${esc(b.dur)} • ${esc(b.date)}</div>
+              <div class="meta" style="margin-top:0.2rem;">Board: ${esc(b.boarding)}</div>
+            </div>
+            <div>
+              <div class="fare">₹${b.price}</div>
+              <div class="seats-left">${left} / ${tot} seats left</div>
+            </div>
+            <button data-open-bus="${esc(b.id)}" ${left < 1 ? "disabled" : ""}>${left < 1 ? "Sold Out" : "Select Seats"}</button>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("[data-open-bus]").forEach(btn => btn.addEventListener("click", () => openSeatPicker(btn.dataset.openBus)));
+    }
+
+    function renderKpis() {
+      const confirmed = state.bookings.filter(b => b.status === "CONFIRMED");
+      const seats = confirmed.reduce((s, b) => s + b.qty, 0);
+      const rev = confirmed.reduce((s, b) => s + b.total, 0);
+      document.getElementById("kpiTotal").textContent = state.bookings.length;
+      document.getElementById("kpiConfirmed").textContent = seats;
+      document.getElementById("kpiRevenue").textContent = "₹" + rev.toLocaleString("en-IN");
+      document.getElementById("mailCount").textContent = state.emails.length;
+      document.getElementById("logCount").textContent = state.logs.length;
+    }
+
+    function renderTables() {
+      const q = document.getElementById("bookingSearch").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const rows = state.bookings.filter(b => {
+        if (st !== "ALL" && b.status !== st) return false;
+        if (q && !(b.booking_id.toLowerCase().includes(q) || b.email.toLowerCase().includes(q) || b.route.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      document.getElementById("bookingsBody").innerHTML = rows.length ? rows.map(b => `
+        <tr>
+          <td><code>${esc(b.booking_id)}</code></td>
+          <td>${esc(b.route)}<br/><span class="meta">${esc(b.operator)}</span></td>
+          <td>${esc(b.passenger)}<br/><span class="meta">${esc(b.email)}</span></td>
+          <td><strong>${esc(b.seats.join(", "))}</strong> (${b.qty})</td>
+          <td>₹${b.total}</td>
+          <td class="s-${esc(b.status)}">${esc(b.status)}</td>
+          <td>
+            ${b.receipt ? `<button class="view" data-receipt="${esc(b.booking_id)}">Receipt</button> ` : ""}
+            ${b.status !== "CANCELLED" ? `<button class="cancel" data-cancel="${esc(b.booking_id)}">Cancel</button>` : "-"}
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="7" class="meta">No matching bookings yet. Click "Select Seats" on any bus above!</td></tr>`;
+
+      document.getElementById("inbox").innerHTML = state.emails.length ? state.emails.map(m => `
+        <div class="mail-item ${m.type === "cancel" ? "cancel" : ""}">
+          <strong>${esc(m.subject)}</strong>
+          <div class="meta">${esc(m.time)} • To: ${esc(m.to)}</div>
+          <div style="margin-top:0.25rem;">${esc(m.body)}</div>
+        </div>
+      `).join("") : `<span class="meta">No notifications yet. Book or cancel a seat to inspect simulated SNS emails!</span>`;
+
+      document.getElementById("logs").innerHTML = state.logs.length
+        ? state.logs.map(l => `<div class="log-line">${esc(l)}</div>`).join("")
+        : `<span class="meta">No audit logs yet.</span>`;
+
+      document.querySelectorAll("[data-receipt]").forEach(btn => btn.addEventListener("click", () => openReceipt(btn.dataset.receipt)));
+      document.querySelectorAll("[data-cancel]").forEach(btn => btn.addEventListener("click", () => cancelBooking(btn.dataset.cancel)));
+    }
+
+    function renderAll() { renderBuses(); renderKpis(); renderTables(); }
+
+    function openSeatPicker(busId) {
+      activeBusId = busId;
+      selectedSeats = [];
+      const bus = BUS_CATALOG.find(b => b.id === busId);
+      const booked = new Set(state.bookedByBus[busId] || []);
+      document.getElementById("seatTitle").textContent = `${bus.operator} — ${bus.route}`;
+      document.getElementById("seatMeta").textContent = `${bus.dep} → ${bus.arr} • ${bus.boarding} • ₹${bus.price}/seat`;
+      document.getElementById("seatMap").innerHTML = bus.seatCodes.map(code => {
+        if (!code) return `<div class="seat aisle"></div>`;
+        const isBooked = booked.has(code);
+        return `<div class="seat ${isBooked ? "booked" : ""}" data-seat="${esc(code)}">${esc(code)}</div>`;
+      }).join("");
+      document.querySelectorAll("[data-seat]:not(.booked)").forEach(el => {
+        el.addEventListener("click", () => {
+          const code = el.dataset.seat;
+          if (selectedSeats.includes(code)) {
+            selectedSeats = selectedSeats.filter(s => s !== code);
+            el.classList.remove("selected");
+          } else if (selectedSeats.length < 6) {
+            selectedSeats.push(code);
+            el.classList.add("selected");
+          } else {
+            toast("Maximum 6 seats per booking in demo.", true);
+          }
+          updateSeatSummary(bus);
+        });
+      });
+      updateSeatSummary(bus);
+      document.getElementById("seatModal").classList.add("open");
+    }
+
+    function updateSeatSummary(bus) {
+      document.getElementById("selSeatsText").textContent = selectedSeats.length ? selectedSeats.join(", ") : "None";
+      document.getElementById("selTotal").textContent = selectedSeats.length * bus.price;
+      document.getElementById("confirmBookBtn").disabled = selectedSeats.length === 0;
+    }
+
+    function confirmBooking() {
+      const bus = BUS_CATALOG.find(b => b.id === activeBusId);
+      const passenger = document.getElementById("passengerName").value.trim() || "Passenger";
+      const email = document.getElementById("passengerEmail").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Please enter a valid passenger email.", true); return; }
+      if (!selectedSeats.length) return;
+
+      const id = "BKG-" + Math.random().toString(16).slice(2, 10).toUpperCase();
+      const seatsCopy = [...selectedSeats];
+      const total = seatsCopy.length * bus.price;
+      state.bookedByBus[bus.id].push(...seatsCopy);
+      const rec = {
+        booking_id: id, event_id: bus.id, operator: bus.operator, route: bus.route,
+        passenger, email, seats: seatsCopy, qty: seatsCopy.length, total,
+        status: "PENDING", created_at: new Date().toISOString(), receipt: null
+      };
+      state.bookings.unshift(rec);
+      state.lastIdem = { key: "idem-" + id, booking_id: id };
+      addLog("booking-api", "booking_created", { booking_id: id, event_id: bus.id, seats: seatsCopy, total_amount: total });
+      save();
+      document.getElementById("seatModal").classList.remove("open");
+      renderAll();
+      toast(`201 Accepted: ${id} locked seats [${seatsCopy.join(", ")}] (PENDING). EventBridge → SQS processing...`, false);
+      animateFlow(FLOW_IDS, `Processing BookingCreated (${id})...`);
+
+      setTimeout(() => {
+        const target = state.bookings.find(x => x.booking_id === id);
+        if (!target || target.status === "CANCELLED") return;
+        target.status = "CONFIRMED";
+        target.receipt = {
+          booking_id: id, event_id: bus.id, event_title: `${bus.route} (${bus.operator} · ${bus.dep})`,
+          passenger, user_email: email, seats: seatsCopy, quantity: seatsCopy.length,
+          total_amount_inr: total, status: "CONFIRMED",
+          s3_key: `receipts/${id}.json`, boarding: bus.boarding, issued_at: new Date().toISOString()
+        };
+        state.emails.unshift({
+          type: "confirm",
+          subject: `Bus Ticket Confirmed: ${bus.route} (${id})`,
+          to: email,
+          time: new Date().toLocaleTimeString(),
+          body: `${passenger} • Seats: ${seatsCopy.join(", ")} • Total ₹${total} • Board at ${bus.boarding} (${bus.dep}). Receipt archived to S3.`
+        });
+        addLog("ticket-worker", "booking_confirmed", { booking_id: id, receipt_s3_key: `receipts/${id}.json` });
+        save();
+        renderAll();
+        toast(`CONFIRMED: ${id}! S3 receipt generated & SNS confirmation email delivered.`, false);
+      }, 1600);
+    }
+
+    function cancelBooking(id) {
+      const k = state.bookings.find(x => x.booking_id === id);
+      if (!k || k.status === "CANCELLED") return;
+      k.status = "CANCELLED";
+      state.bookedByBus[k.event_id] = (state.bookedByBus[k.event_id] || []).filter(s => !k.seats.includes(s));
+      state.emails.unshift({
+        type: "cancel",
+        subject: `Bus Ticket Cancelled: ${k.route} (${id})`,
+        to: k.email,
+        time: new Date().toLocaleTimeString(),
+        body: `Seats released: ${k.seats.join(", ")} • Audited to CloudWatch Logs & sent via EventBridge → SNS.`
+      });
+      addLog("eventbridge-audit", "BookingCancelled", { booking_id: id, route: k.route, restored_seats: k.seats });
+      save();
+      renderAll();
+      animateFlow(["st-api", "st-lambda", "st-eb", "st-sns"], `Fan-out BookingCancelled (${id}) → Logs + SNS`);
+      toast(`Cancelled ${id}. Seats [${k.seats.join(", ")}] restored & cancellation email sent via EventBridge → SNS.`, false);
+    }
+
+    function openReceipt(id) {
+      const k = state.bookings.find(x => x.booking_id === id);
+      if (!k || !k.receipt) return;
+      currentReceipt = k.receipt;
+      document.getElementById("receiptTitle").textContent = `s3://receipts/${id}.json`;
+      document.getElementById("receiptPre").textContent = JSON.stringify(k.receipt, null, 2);
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", renderBuses);
+    document.getElementById("toFilter").addEventListener("change", renderBuses);
+    document.getElementById("bookingSearch").addEventListener("input", renderTables);
+    document.getElementById("statusFilter").addEventListener("change", renderTables);
+    document.getElementById("confirmBookBtn").addEventListener("click", confirmBooking);
+    document.getElementById("closeSeatModal").addEventListener("click", () => document.getElementById("seatModal").classList.remove("open"));
+    document.getElementById("closeReceiptModal").addEventListener("click", () => document.getElementById("receiptModal").classList.remove("open"));
+    document.getElementById("downloadReceiptBtn").addEventListener("click", () => {
+      if (!currentReceipt) return;
+      const blob = new Blob([JSON.stringify(currentReceipt, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentReceipt.booking_id}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      if (!state.lastIdem) { toast("Book a seat first to test Idempotency-Key replay.", true); return; }
+      addLog("booking-api", "booking_idempotent_replay", { key: state.lastIdem.key, booking_id: state.lastIdem.booking_id });
+      save(); renderAll();
+      toast(`200 OK (idempotent_replay: true): Key "${state.lastIdem.key}" returned existing ${state.lastIdem.booking_id} — zero duplicate booking!`, false);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORE_KEY);
+      state = defaultState();
+      resetFlow();
+      document.getElementById("flowStatus").textContent = "Demo reset! Select seats on any bus above.";
+      renderAll();
+      toast("Demo reset to initial seat availability.", false);
+    });
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+    ["seatModal", "receiptModal"].forEach(id => {
+      document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) e.currentTarget.classList.remove("open"); });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

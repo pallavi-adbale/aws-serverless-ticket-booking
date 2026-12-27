@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.vscode/
+.DS_Store
+Thumbs.db
+*.env
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!terraform/envs/*.tfvars
+!terraform/terraform.tfvars.example
+terraform/backend.tf
+terraform/modules/compute/.build/
+.terraform.lock.hcl

@@ -1,0 +1,17 @@
+aws_region                   = "us-east-2"
+project_name                 = "ticket-booking"
+environment                  = "dev"
+enable_pitr                  = false
+enable_deletion_protection   = false
+receipts_force_destroy       = true
+log_retention_days           = 14
+lambda_memory_mb             = 256
+lambda_timeout_seconds       = 15
+sqs_max_receive_count        = 3
+sqs_batch_size               = 5
+api_throttling_burst_limit   = 50
+api_throttling_rate_limit    = 25
+seed_events                  = true
+enable_dashboard             = true
+enable_auth                  = false
+event_archive_retention_days = 7

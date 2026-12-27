@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PollBookingQueue",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:ReceiveMessage",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes"
+      ],
+      "Resource": [
+        "arn:aws:sqs:us-east-2:<ACCOUNT_ID>:ticket-booking-dev-booking-events"
+      ]
+    },
+    {
+      "Sid": "UpdateBookingConfirmation",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:UpdateItem",
+        "dynamodb:GetItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-2:<ACCOUNT_ID>:table/ticket-booking-dev-bookings"
+      ]
+    },
+    {
+      "Sid": "ArchiveReceiptToS3",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::<RECEIPTS_BUCKET_NAME>/*"
+      ]
+    },
+    {
+      "Sid": "PublishTicketConfirmation",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": [
+        "arn:aws:sns:us-east-2:<ACCOUNT_ID>:ticket-booking-dev-notifications"
+      ]
+    }
+  ]
+}

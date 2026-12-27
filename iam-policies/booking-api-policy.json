@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DynamoDBBookingTransactions",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:Scan",
+        "dynamodb:Query",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-2:<ACCOUNT_ID>:table/ticket-booking-dev-events",
+        "arn:aws:dynamodb:us-east-2:<ACCOUNT_ID>:table/ticket-booking-dev-bookings",
+        "arn:aws:dynamodb:us-east-2:<ACCOUNT_ID>:table/ticket-booking-dev-bookings/index/*"
+      ]
+    },
+    {
+      "Sid": "PublishBookingDomainEvents",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutEvents"
+      ],
+      "Resource": [
+        "arn:aws:events:us-east-2:<ACCOUNT_ID>:event-bus/ticket-booking-dev-bus"
+      ]
+    }
+  ]
+}

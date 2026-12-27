@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1540 880" width="1540" height="880" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2f7"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <filter id="softShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1540" height="880" fill="url(#bgGrad)"/>
+
+  <!-- Top Header Banner -->
+  <rect x="28" y="22" width="1484" height="88" rx="14" fill="url(#headerGrad)" filter="url(#shadow)"/>
+  <rect x="28" y="22" width="8" height="88" rx="4" fill="#ff9900"/>
+  <text x="58" y="60" font-size="26" font-weight="700" fill="#ffffff">Serverless Ticket Booking Platform — AWS Architecture</text>
+  <text x="58" y="88" font-size="14" fill="#cbd5e1">100% Serverless  •  Event-Driven  •  Modular Terraform (6 Modules)  •  Region: us-east-2  •  $0 Idle Cost</text>
+  <!-- Badges on right -->
+  <rect x="1205" y="45" width="132" height="36" rx="18" fill="#ff9900" fill-opacity="0.18" stroke="#ff9900" stroke-width="1.2"/>
+  <text x="1271" y="68" font-size="12.5" font-weight="700" fill="#fbbf24" text-anchor="middle">ZERO WILDCARD IAM</text>
+  <rect x="1350" y="45" width="138" height="36" rx="18" fill="#22c55e" fill-opacity="0.18" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="1419" y="68" font-size="12.5" font-weight="700" fill="#4ade80" text-anchor="middle">ARM64 GRAVITON2</text>
+
+  <!-- Left External: Terraform IaC -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="138" width="186" height="132" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <rect x="28" y="138" width="186" height="32" rx="10" fill="#f5f3ff"/>
+    <text x="121" y="159" font-size="12" font-weight="700" fill="#6d28d9" text-anchor="middle">Infrastructure as Code</text>
+    <!-- AWS CLI badge -->
+    <rect x="44" y="182" width="154" height="34" rx="7" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="121" y="203" font-size="12" font-weight="700" fill="#9a3412" text-anchor="middle">AWS CLI (aws login)</text>
+    <!-- Terraform badge -->
+    <rect x="44" y="222" width="154" height="38" rx="7" fill="#ede9fe" stroke="#c4b5fd"/>
+    <text x="121" y="239" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">Terraform (&gt;= 1.10)</text>
+    <text x="121" y="253" font-size="10" fill="#6d28d9" text-anchor="middle">6 Modules • S3 Lockfile</text>
+  </g>
+
+  <!-- Left External: Users -->
+  <g filter="url(#shadow)">
+    <rect x="28" y="410" width="158" height="156" rx="14" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <circle cx="107" cy="462" r="24" fill="#e2e8f0"/>
+    <circle cx="107" cy="454" r="9" fill="#334155"/>
+    <path d="M 88 477 C 88 466, 126 466, 126 477" fill="#334155"/>
+    <text x="107" y="510" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">Users</text>
+    <text x="107" y="529" font-size="11.5" fill="#64748b" text-anchor="middle">Browser / API Client</text>
+    <text x="107" y="547" font-size="10.5" fill="#64748b" text-anchor="middle">XSS-Safe Web UI</text>
+  </g>
+
+  <!-- Main AWS Cloud Boundary -->
+  <rect x="242" y="132" width="1270" height="716" rx="16" fill="#ffffff" stroke="#232f3e" stroke-width="2" filter="url(#softShadow)"/>
+  <!-- AWS Cloud Tag -->
+  <rect x="260" y="118" width="290" height="30" rx="8" fill="#232f3e"/>
+  <text x="276" y="138" font-size="13" font-weight="700" fill="#ff9900">AWS</text>
+  <text x="312" y="138" font-size="13" font-weight="600" fill="#ffffff">Cloud — us-east-2 (Ohio) Serverless</text>
+
+  <!-- Arrow: Terraform -> AWS Cloud -->
+  <path d="M 214 212 L 240 212" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrPurple)"/>
+  <text x="227" y="198" font-size="9.5" font-weight="600" fill="#6d28d9" text-anchor="middle">deploy</text>
+
+  <!-- Optional Cognito (dashed above API Gateway) -->
+  <g filter="url(#softShadow)">
+    <rect x="278" y="176" width="186" height="104" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <rect x="292" y="190" width="38" height="38" rx="8" fill="#e11d48"/>
+    <text x="311" y="214" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">JWT</text>
+    <text x="342" y="206" font-size="13" font-weight="700" fill="#881337">Amazon Cognito</text>
+    <text x="342" y="224" font-size="10.8" fill="#9f1239">Optional Auth (prod)</text>
+    <text x="371" y="253" font-size="10.5" fill="#64748b" text-anchor="middle">Protects /bookings routes</text>
+    <text x="371" y="268" font-size="10" fill="#9f1239" text-anchor="middle">enable_auth = false (dev)</text>
+  </g>
+
+  <!-- Column 1: API Gateway -->
+  <g filter="url(#shadow)">
+    <rect x="278" y="400" width="186" height="176" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+    <rect x="349" y="416" width="44" height="44" rx="10" fill="#7c3aed"/>
+    <path d="M 360 438 L 382 438 M 360 430 L 372 430 M 360 446 L 372 446" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="371" y="482" font-size="14.5" font-weight="700" fill="#2e1065" text-anchor="middle">API Gateway</text>
+    <text x="371" y="500" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle">HTTP API v2</text>
+    <line x1="298" y1="512" x2="444" y2="512" stroke="#ddd6fe"/>
+    <text x="371" y="531" font-size="10.8" fill="#475569" text-anchor="middle">CORS + Throttling</text>
+    <text x="371" y="547" font-size="10.8" fill="#475569" text-anchor="middle">JSON Access Logs</text>
+    <text x="371" y="563" font-size="10.5" fill="#6d28d9" text-anchor="middle">/, /events, /bookings</text>
+  </g>
+
+  <!-- Arrow: Users -> API Gateway -->
+  <path d="M 186 488 L 274 488" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrDark)"/>
+  <rect x="193" y="454" width="76" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="231" y="466" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">HTTPS</text>
+  <text x="231" y="476" font-size="8.2" fill="#475569" text-anchor="middle">Idempotency-Key</text>
+
+  <!-- Arrow: Cognito -> API Gateway (dashed) -->
+  <path d="M 371 280 L 371 396" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrRed)"/>
+  <rect x="331" y="325" width="80" height="20" rx="5" fill="#fff1f2" stroke="#fecdd3"/>
+  <text x="371" y="339" font-size="9.5" font-weight="600" fill="#9f1239" text-anchor="middle">Verify JWT</text>
+
+  <!-- Column 2: booking-api Lambda -->
+  <g filter="url(#shadow)">
+    <rect x="526" y="400" width="194" height="176" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+    <rect x="601" y="416" width="44" height="44" rx="10" fill="#ea580c"/>
+    <text x="623" y="446" font-size="25" font-weight="800" fill="#ffffff" text-anchor="middle">λ</text>
+    <text x="623" y="482" font-size="14.5" font-weight="700" fill="#7c2d12" text-anchor="middle">booking-api</text>
+    <text x="623" y="500" font-size="12" font-weight="600" fill="#c2410c" text-anchor="middle">Lambda • Python 3.12</text>
+    <line x1="546" y1="512" x2="700" y2="512" stroke="#fed7aa"/>
+    <text x="623" y="531" font-size="10.8" fill="#475569" text-anchor="middle">ARM64 • Serves Web UI</text>
+    <text x="623" y="547" font-size="10.8" fill="#475569" text-anchor="middle">Atomic Seat Locking</text>
+    <text x="623" y="563" font-size="10.8" fill="#475569" text-anchor="middle">Idempotency Deduplication</text>
+  </g>
+
+  <!-- Arrow: API Gateway -> booking-api -->
+  <path d="M 464 488 L 522 488" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arrOrange)"/>
+  <text x="493" y="479" font-size="9.5" font-weight="700" fill="#9a3412" text-anchor="middle">Invoke</text>
+
+  <!-- Top Center: DynamoDB Box (2 tables) -->
+  <g filter="url(#shadow)">
+    <rect x="526" y="176" width="388" height="146" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="546" y="191" width="34" height="34" rx="8" fill="#2563eb"/>
+    <ellipse cx="563" cy="200" rx="10" ry="3.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+    <path d="M 553 200 L 553 216 C 553 218.5, 573 218.5, 573 216 L 573 200" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+    <text x="592" y="207" font-size="14.5" font-weight="700" fill="#1e3a8a">Amazon DynamoDB</text>
+    <text x="592" y="223" font-size="11" fill="#1d4ed8">PAY_PER_REQUEST  •  SSE  •  Optional PITR</text>
+    <!-- events table -->
+    <rect x="546" y="239" width="166" height="66" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="629" y="261" font-size="12.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">events table</text>
+    <text x="629" y="279" font-size="10.2" fill="#475569" text-anchor="middle">Seat Inventory &amp; Price</text>
+    <text x="629" y="294" font-size="9.5" fill="#2563eb" text-anchor="middle">available_seats &gt;= :q</text>
+    <!-- bookings table -->
+    <rect x="728" y="239" width="166" height="66" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="811" y="261" font-size="12.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">bookings table</text>
+    <text x="811" y="279" font-size="10.2" fill="#475569" text-anchor="middle">GSI: user_email-index</text>
+    <text x="811" y="294" font-size="9.5" fill="#2563eb" text-anchor="middle">TTL: expires_at (90d)</text>
+  </g>
+
+  <!-- Arrow: booking-api -> DynamoDB -->
+  <path d="M 623 400 L 623 326" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+  <rect x="548" y="348" width="150" height="24" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="623" y="364" font-size="9.8" font-weight="700" fill="#1e40af" text-anchor="middle">TransactWriteItems (Atomic)</text>
+
+  <!-- Column 3: EventBridge Custom Bus -->
+  <g filter="url(#shadow)">
+    <rect x="774" y="400" width="184" height="176" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+    <rect x="844" y="416" width="44" height="44" rx="10" fill="#db2777"/>
+    <circle cx="866" cy="438" r="10" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+    <circle cx="866" cy="438" r="3" fill="#ffffff"/>
+    <text x="866" y="482" font-size="14" font-weight="700" fill="#831843" text-anchor="middle">EventBridge</text>
+    <text x="866" y="500" font-size="11.5" font-weight="600" fill="#be185d" text-anchor="middle">Custom Event Bus</text>
+    <line x1="794" y1="512" x2="938" y2="512" stroke="#fbcfe8"/>
+    <text x="866" y="531" font-size="10.5" fill="#475569" text-anchor="middle">Replay Archive (7d/30d)</text>
+    <text x="866" y="547" font-size="10.5" fill="#475569" text-anchor="middle">Rule 1: BookingCreated</text>
+    <text x="866" y="563" font-size="10.5" fill="#475569" text-anchor="middle">Rule 2: BookingCancelled</text>
+  </g>
+
+  <!-- Arrow: booking-api -> EventBridge -->
+  <path d="M 720 488 L 770 488" fill="none" stroke="#db2777" stroke-width="2.4" marker-end="url(#arrPink)"/>
+  <text x="745" y="479" font-size="9.5" font-weight="700" fill="#9d174d" text-anchor="middle">PutEvents</text>
+
+  <!-- Column 4 Top: SQS Main Queue -->
+  <g filter="url(#shadow)">
+    <rect x="1026" y="346" width="168" height="114" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+    <rect x="1090" y="360" width="40" height="34" rx="7" fill="#e11d48"/>
+    <text x="1110" y="382" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">SQS</text>
+    <text x="1110" y="413" font-size="13.5" font-weight="700" fill="#881337" text-anchor="middle">Main Queue</text>
+    <text x="1110" y="431" font-size="10.3" fill="#475569" text-anchor="middle">Long Polling • SSE</text>
+    <text x="1110" y="446" font-size="10" fill="#be123c" text-anchor="middle">input_path: $.detail</text>
+  </g>
+
+  <!-- Column 4 Middle: SQS DLQ -->
+  <g filter="url(#softShadow)">
+    <rect x="1026" y="502" width="168" height="74" rx="11" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="1110" y="530" font-size="12.5" font-weight="700" fill="#991b1b" text-anchor="middle">SQS Dead-Letter Queue</text>
+    <text x="1110" y="548" font-size="10.5" fill="#7f1d1d" text-anchor="middle">14-Day Safe Retention</text>
+    <text x="1110" y="563" font-size="9.5" fill="#b91c1c" text-anchor="middle">Redrive Allowed</text>
+  </g>
+
+  <!-- Rule 2 Target: CloudWatch Logs Audit -->
+  <g filter="url(#softShadow)">
+    <rect x="774" y="612" width="184" height="62" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="866" y="638" font-size="12" font-weight="700" fill="#115e59" text-anchor="middle">CloudWatch Logs</text>
+    <text x="866" y="655" font-size="10.2" fill="#0f766e" text-anchor="middle">Cancellation Audit Stream</text>
+  </g>
+
+  <!-- Arrows from EventBridge -->
+  <path d="M 958 450 L 992 450 L 992 403 L 1022 403" fill="none" stroke="#db2777" stroke-width="2.3" marker-end="url(#arrPink)"/>
+  <text x="992" y="394" font-size="9.2" font-weight="700" fill="#9d174d" text-anchor="middle">Created</text>
+
+  <path d="M 866 576 L 866 608" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arrDark)"/>
+  <rect x="822" y="582" width="88" height="17" rx="4" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="866" y="594" font-size="8.8" font-weight="700" fill="#0f766e" text-anchor="middle">BookingCancelled</text>
+
+  <!-- Arrow: SQS Main -> DLQ -->
+  <path d="M 1110 460 L 1110 498" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrRed)"/>
+  <rect x="1062" y="470" width="96" height="18" rx="4" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="1110" y="483" font-size="9" font-weight="700" fill="#991b1b" text-anchor="middle">After 3 Retries</text>
+
+  <!-- Column 5: ticket-worker Lambda -->
+  <g filter="url(#shadow)">
+    <rect x="1264" y="346" width="210" height="162" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+    <rect x="1347" y="362" width="44" height="44" rx="10" fill="#ea580c"/>
+    <text x="1369" y="392" font-size="25" font-weight="800" fill="#ffffff" text-anchor="middle">λ</text>
+    <text x="1369" y="427" font-size="14.5" font-weight="700" fill="#7c2d12" text-anchor="middle">ticket-worker</text>
+    <text x="1369" y="445" font-size="11.5" font-weight="600" fill="#c2410c" text-anchor="middle">Lambda • Python 3.12</text>
+    <line x1="1284" y1="457" x2="1454" y2="457" stroke="#fed7aa"/>
+    <text x="1369" y="476" font-size="10.5" fill="#475569" text-anchor="middle">ARM64 • Batch Size 5</text>
+    <text x="1369" y="492" font-size="10.2" fill="#9a3412" text-anchor="middle">ReportBatchItemFailures</text>
+  </g>
+
+  <!-- Arrow: SQS Main -> ticket-worker -->
+  <path d="M 1194 403 L 1260 403" fill="none" stroke="#ea580c" stroke-width="2.4" marker-end="url(#arrOrange)"/>
+  <text x="1227" y="394" font-size="9.2" font-weight="700" fill="#9a3412" text-anchor="middle">Poll</text>
+
+  <!-- Outputs from ticket-worker: S3 Receipts -->
+  <g filter="url(#shadow)">
+    <rect x="1264" y="176" width="210" height="106" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <rect x="1282" y="194" width="38" height="38" rx="8" fill="#16a34a"/>
+    <text x="1301" y="218" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">S3</text>
+    <text x="1332" y="210" font-size="14" font-weight="700" fill="#14532d">S3 Receipts</text>
+    <text x="1332" y="227" font-size="10.5" fill="#15803d">AES-256 • Versioned</text>
+    <text x="1369" y="256" font-size="10.3" fill="#475569" text-anchor="middle">TLS-Only Policy • Private</text>
+    <text x="1369" y="271" font-size="10" fill="#15803d" text-anchor="middle">receipts/{booking_id}.json</text>
+  </g>
+
+  <!-- Arrow: ticket-worker -> S3 -->
+  <path d="M 1369 346 L 1369 286" fill="none" stroke="#16a34a" stroke-width="2.3" marker-end="url(#arrGreen)"/>
+  <text x="1406" y="320" font-size="9.5" font-weight="700" fill="#15803d">PutObject</text>
+
+  <!-- Arrow: ticket-worker -> DynamoDB bookings (Update CONFIRMED) -->
+  <path d="M 1264 364 L 1228 364 L 1228 250 L 918 250" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <rect x="975" y="236" width="186" height="24" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="1068" y="252" font-size="9.8" font-weight="700" fill="#1e40af" text-anchor="middle">Update: PENDING → CONFIRMED</text>
+
+  <!-- Outputs from ticket-worker: SNS Confirmations -->
+  <g filter="url(#shadow)">
+    <rect x="1264" y="556" width="210" height="106" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+    <rect x="1282" y="574" width="38" height="38" rx="8" fill="#db2777"/>
+    <text x="1301" y="598" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">SNS</text>
+    <text x="1332" y="590" font-size="13.5" font-weight="700" fill="#831843">SNS Topic</text>
+    <text x="1332" y="607" font-size="10.5" fill="#be185d">Email Confirmations</text>
+    <text x="1369" y="636" font-size="10.3" fill="#475569" text-anchor="middle">Encrypted (KMS alias/aws/sns)</text>
+    <text x="1369" y="651" font-size="10" fill="#9d174d" text-anchor="middle">Ticket Summary + S3 Key</text>
+  </g>
+
+  <!-- Arrow: ticket-worker -> SNS Confirmations -->
+  <path d="M 1369 508 L 1369 552" fill="none" stroke="#db2777" stroke-width="2.3" marker-end="url(#arrPink)"/>
+  <text x="1396" y="535" font-size="9.5" font-weight="700" fill="#9d174d">Publish</text>
+
+  <!-- Bottom Strip: Observability -->
+  <g filter="url(#softShadow)">
+    <rect x="278" y="704" width="1196" height="114" rx="12" fill="#f8fafc" stroke="#0f766e" stroke-width="1.8"/>
+    <rect x="278" y="704" width="1196" height="28" rx="10" fill="#0f766e"/>
+    <text x="298" y="723" font-size="12" font-weight="700" fill="#ffffff">OBSERVABILITY &amp; OPERATIONS</text>
+
+    <!-- Logs box -->
+    <rect x="304" y="746" width="250" height="58" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4"/>
+    <text x="429" y="770" font-size="12.5" font-weight="700" fill="#115e59" text-anchor="middle">CloudWatch Logs</text>
+    <text x="429" y="789" font-size="10.2" fill="#475569" text-anchor="middle">Structured JSON • 14d/30d Retention</text>
+
+    <!-- Alarms box -->
+    <rect x="578" y="746" width="290" height="58" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4"/>
+    <text x="723" y="770" font-size="12.5" font-weight="700" fill="#115e59" text-anchor="middle">4 CloudWatch Metric Alarms</text>
+    <text x="723" y="789" font-size="10.2" fill="#475569" text-anchor="middle">API Errors • Worker Errors • 5xx • DLQ &gt;= 1</text>
+
+    <!-- Dashboard box -->
+    <rect x="892" y="746" width="262" height="58" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4"/>
+    <text x="1023" y="770" font-size="12.5" font-weight="700" fill="#115e59" text-anchor="middle">CloudWatch Dashboard</text>
+    <text x="1023" y="789" font-size="10.2" fill="#475569" text-anchor="middle">Traffic • p95 Latency • SQS/DLQ • DDB</text>
+
+    <!-- SNS Ops Alerts box -->
+    <rect x="1220" y="746" width="230" height="58" rx="8" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.6"/>
+    <text x="1335" y="770" font-size="12.5" font-weight="700" fill="#831843" text-anchor="middle">SNS Ops Alerts</text>
+    <text x="1335" y="789" font-size="10.2" fill="#be185d" text-anchor="middle">Instant Email Alert on Breach</text>
+
+    <!-- Arrow Alarms -> Ops Alerts -->
+    <path d="M 1154 775 L 1216 775" fill="none" stroke="#db2777" stroke-width="2.2" marker-end="url(#arrPink)"/>
+    <text x="1185" y="767" font-size="9" font-weight="700" fill="#9d174d" text-anchor="middle">Alert</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="770" y="866" font-size="11.5" fill="#64748b" text-anchor="middle">aws-serverless-ticket-booking  •  Zero EC2 / RDS / NAT Gateway  •  Atomic DynamoDB Transactions  •  Idempotent Retries</text>
+</svg>

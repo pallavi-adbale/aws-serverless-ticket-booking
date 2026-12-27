@@ -1,0 +1,13 @@
+# Copy this file to backend.tf after creating an S3 state bucket.
+# Uses Terraform 1.10+ native S3 state locking (use_lockfile = true),
+# eliminating the need for a separate DynamoDB lock table.
+
+terraform {
+  backend "s3" {
+    bucket       = "YOUR-UNIQUE-TERRAFORM-STATE-BUCKET"
+    key          = "aws-serverless-ticket-booking/dev/terraform.tfstate"
+    region       = "us-east-2"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
