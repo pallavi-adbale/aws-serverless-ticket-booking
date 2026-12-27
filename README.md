@@ -91,54 +91,21 @@ Cancellation log streams under `/aws/events/ticket-booking-dev-cancelled` writte
 <summary><b>Architecture as code (mermaid)</b></summary>
 
 ```mermaid
-flowchart TD
-
-subgraph group_edge["Entry and auth"]
-  node_apigw["API Gateway HTTP API v2<br/>[modules/api]"]
-  node_cognito["Cognito JWT (optional prod)<br/>[modules/auth]"]
-end
-
-subgraph group_api["Booking API"]
-  node_api["booking-api Lambda<br/>[booking_api/handler.py]"]
-  node_events[("DynamoDB: events<br/>[modules/data]")]
-  node_bookings[("DynamoDB: bookings<br/>[modules/data]")]
-end
-
-subgraph group_async["Async processing"]
-  node_eb["EventBridge bus + archive<br/>[modules/messaging]"]
-  node_sqs["SQS queue<br/>[modules/messaging]"]
-  node_dlq["SQS DLQ (14d)<br/>[modules/messaging]"]
-  node_worker["ticket-worker Lambda<br/>[ticket_worker/handler.py]"]
-  node_s3[("S3 receipts (AES-256)<br/>[modules/data]")]
-  node_sns["SNS notifications<br/>[modules/messaging]"]
-end
-
-subgraph group_ops["Observability"]
-  node_cw["CloudWatch logs, 4 alarms, dashboard<br/>[modules/observability]"]
-  node_audit["Cancellation audit logs<br/>[modules/messaging]"]
-  node_alerts["SNS ops alerts<br/>[modules/messaging]"]
-end
-
-node_user(("Passenger"))
-node_mail(("Email inbox"))
-
-node_user -->|"HTTPS + Idempotency-Key"| node_apigw
-node_cognito -.->|"JWT check (prod)"| node_apigw
-node_apigw -->|"Invoke"| node_api
-node_api -->|"TransactWriteItems"| node_events
-node_api -->|"TransactWriteItems"| node_bookings
-node_api -->|"PutEvents"| node_eb
-node_eb -->|"BookingCreated ($.detail)"| node_sqs
-node_eb -->|"BookingCancelled"| node_audit
-node_eb -->|"BookingCancelled (transformer)"| node_sns
-node_sqs -->|"BatchItemFailures"| node_worker
-node_sqs -->|"after 3 retries"| node_dlq
-node_worker -->|"PutObject AES256"| node_s3
-node_worker -->|"PENDING → CONFIRMED"| node_bookings
-node_worker -->|"Publish confirmation"| node_sns
-node_sns -->|"email"| node_mail
-node_cw -->|"errors / 5xx / DLQ"| node_alerts
-node_alerts -->|"ops email"| node_mail
+flowchart LR
+    U(("Passenger")) -->|HTTPS| APIGW["API Gateway HTTP API v2"]
+    COG["Cognito JWT (prod)"] -.-> APIGW
+    APIGW --> API["booking-api Lambda"]
+    API -->|"TransactWriteItems"| EVENTS[("DynamoDB: events")]
+    API -->|"TransactWriteItems"| BOOKINGS[("DynamoDB: bookings")]
+    API -->|"PutEvents"| EB["EventBridge bus"]
+    EB -->|"BookingCreated"| SQS["SQS + 14d DLQ"]
+    EB -->|"BookingCancelled"| LOGS["CloudWatch audit log"]
+    EB -->|"BookingCancelled"| SNS["SNS notifications"]
+    SQS --> WORKER["ticket-worker Lambda"]
+    WORKER --> S3[("S3 receipts (AES-256)")]
+    WORKER -->|"CONFIRMED"| BOOKINGS
+    WORKER --> SNS
+    CW["CloudWatch alarms & dashboard"] --> ALERTS["SNS ops alerts"]
 ```
 
 </details>
@@ -212,7 +179,7 @@ lambdas/ticket_worker/handler.py  SQS consumer, S3 receipt upload, conditional c
 scripts/smoke_test.{ps1,sh}       End-to-end health, booking, idempotency replay & status check
 tests/test_handlers.py            12 unit tests using mocked AWS clients (isolated importlib loading)
 iam-policies/                     Standalone reference IAM policy JSONs
-demo/index.html                   Static client-side demo (seat picker, event flow simulator, zero AWS)
+demo/index.html                   Static browser demo (matches the Lambda UI, no AWS needed)
 architecture-diagram.svg          Vector architecture diagram
 screenshot/                       8 blurred live AWS, Web UI & Gmail screenshots
 ```
